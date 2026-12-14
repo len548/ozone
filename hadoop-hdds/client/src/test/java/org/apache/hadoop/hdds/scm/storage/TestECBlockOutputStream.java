@@ -22,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.concurrent.ExecutionException;
@@ -148,7 +147,7 @@ class TestECBlockOutputStream {
       stream.executePutBlock(true, true, data.length, stripeChecksum).get();
     }
 
-    assertTrue(pipeline.getReceivedPutBlocks(replicaIndex).size() > 0);
+    assertFalse(pipeline.getReceivedPutBlocks(replicaIndex).isEmpty());
     return pipeline.getReceivedPutBlocks(replicaIndex).get(0)
         .getPutBlock().getBlockData().getChunks(0);
   }

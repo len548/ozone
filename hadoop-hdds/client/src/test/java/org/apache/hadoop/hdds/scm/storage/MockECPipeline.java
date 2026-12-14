@@ -26,7 +26,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Supplier;
@@ -61,7 +60,6 @@ public class MockECPipeline {
   private final Pipeline pipeline;
   private final XceiverClientFactory clientFactory;
   private final List<DatanodeDetails> nodes;
-  private final Map<DatanodeDetails, Integer> replicaIndexes;
   private final Map<Integer, MockECXceiverClientSpi> clientsByReplicaIndex;
 
   public MockECPipeline(ECReplicationConfig replicationConfig) {
@@ -72,7 +70,7 @@ public class MockECPipeline {
     this.replicationConfig = replicationConfig;
     this.blockID = blockID;
     this.nodes = new ArrayList<>();
-    this.replicaIndexes = new HashMap<>();
+    Map<DatanodeDetails, Integer> replicaIndexes = new HashMap<>();
     this.clientsByReplicaIndex = new HashMap<>();
 
     for (int i = 1; i <= replicationConfig.getRequiredNodes(); i++) {
@@ -199,7 +197,7 @@ public class MockECPipeline {
     return reply;
   }
 
-  private final class MockECXceiverClientSpi extends XceiverClientSpi {
+  private static final class MockECXceiverClientSpi extends XceiverClientSpi {
     private final Pipeline singleNodePipeline;
     private final int replicaIndex;
     private final AtomicLong nextLogIndex = new AtomicLong(1);
@@ -247,8 +245,7 @@ public class MockECPipeline {
     }
 
     @Override
-    public XceiverClientReply sendCommandAsync(ContainerCommandRequestProto request)
-        throws IOException, ExecutionException, InterruptedException {
+    public XceiverClientReply sendCommandAsync(ContainerCommandRequestProto request) {
       long logIndex = nextLogIndex.getAndIncrement();
       switch (request.getCmdType()) {
       case WriteChunk:
